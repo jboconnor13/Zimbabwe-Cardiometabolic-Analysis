@@ -112,6 +112,25 @@ met_stats_long <- long_stat_sum(data=base,                   #Data set specified
                                 adj="bonferroni",            #p-value adjustment method is Bonferroni
                                 pw="separate")               #pairwise comparisons are a wilcoxon
 
+#Pull out the median change
+met_stats_long$MedianChange <- NA
+for (r in 1:nrow(met_stats_long)) {
+  meas_r <- met_stats_long$Measure[r]
+  cohort_r <- met_stats_long$Cohort[r]
+  data_temp_r <- unique(base[which(base$Cohort==as.character(cohort_r)),c("PID","Cohort")]) 
+  data_temp_r$Delta <- NA
+  for (j in 1:nrow(data_temp_r)) {
+    pid_j <- data_temp_r$PID[j]
+    week_0_row_j <- which(base$PID==pid_j & as.character(base$Week)=="0")
+    week_24_row_j <- which(base$PID==pid_j & as.character(base$Week)=="24")
+    if(length(week_0_row_j)==1 & length(week_24_row_j)==1) {
+      delta_j_val <- as.numeric(base[week_24_row_j,meas_r])- as.numeric(base[week_0_row_j,meas_r])
+    data_temp_r$Delta[j] <- delta_j_val
+    }
+    
+  }
+  met_stats_long$MedianChange[r] <- median(data_temp_r$Delta, na.rm=TRUE)
+}
 
   
 
@@ -199,7 +218,7 @@ met_box_plot <- ggplot(data = base_met_long_select,
                                                  cohortColors[3],
                                                  cohortColors[5]))+
                       scale_y_log10()+
-                      labs(y="Metabolic Measure", tag="B")+
+                      labs(y="Cardioetabolic Measure", tag="B")+
                       theme_classic() +
                       theme(legend.position = "none",
                             legend.title = element_text(size = 20),
@@ -224,7 +243,7 @@ met_box_plot <- ggplot(data = base_met_long_select,
                                         step.increase = 0.1
                                         ) 
 
-saveRDS(met_box_plot, file = "../../Figures/Panels/FIG1B.RDS")
+
 
 
 #Violin Plot
@@ -273,9 +292,16 @@ met_violin_plot <- ggplot(data = base_met_long_select,
                                         y.position=c(2.35,2.78,2.25)
                                         ) 
 
-saveRDS(met_violin_plot, file = "../../Figures/Panels/FIG1C.RDS")
+
 
 
 ```
 
+#Plot Saving
+```{r}
+
+saveRDS(met_box_plot, file = "../../Figures/Panels/FIG1B.RDS")
+saveRDS(met_violin_plot, file = "../../Figures/Panels/FIG1C.RDS")
+
+```
 
