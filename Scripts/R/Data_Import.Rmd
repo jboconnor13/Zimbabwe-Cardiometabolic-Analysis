@@ -172,6 +172,26 @@ base$LDL <- as.numeric(base$`LDL_mg-dL`)
 base$Glucose <- as.numeric(base$`Glucose_mg-dL`)
 base$Trig <- as.numeric(base$`Trig_mg-dL`)
 
+#ART years approximation
+base$ART_years <- 0
+
+
+# 1. Convert Visit_date to actual Date objects
+# Your format looks like Month/Day/Year (e.g., "4/16/18")
+visit_dates <- mdy(base$Visit_date[base$Cohort != "HC"])
+
+# 2. Convert Start_Date to numeric years
+start_years <- as.numeric(base$ART_Start_Date[base$Cohort != "HC"])
+
+# Calculate decimal years
+visit_decimal <- decimal_date(visit_dates)
+
+# Subtract to get the duration
+years_on_art <- visit_decimal - start_years
+
+base$ART_years[base$Cohort != "HC"] <- years_on_art
+
+
 
 ```
 
