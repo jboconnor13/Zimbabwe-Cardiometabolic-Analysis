@@ -372,7 +372,7 @@ RA_plot_sg_tax <- inner_join(fecal.species.count_RA_for_plot_pre,base, by="Sampl
 
 ```
 
-####SHotgun Functional Data
+####Shotgun Functional Data
 ```{r}
 
 
